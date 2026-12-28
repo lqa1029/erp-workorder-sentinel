@@ -260,3 +260,12 @@ pub fn affected_orders(anomalies : Array[Anomaly]) -> Array[String] {
   }
   result
 }
+
+///|
+/// Simple health score 0-100: high anomalies cost 10, medium cost 4.
+pub fn health_score(orders : Array[WorkOrder], anomalies : Array[Anomaly]) -> Int {
+  if orders.length() == 0 { return 100 }
+  let penalty = count_level(anomalies, "high") * 10 + count_level(anomalies, "medium") * 4
+  let score = 100 - penalty
+  if score < 0 { 0 } else { score }
+}

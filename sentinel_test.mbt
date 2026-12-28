@@ -73,3 +73,10 @@ test "rule counts and affected orders" {
   inspect(count_rule(anomalies, "overdue"), content="1")
   inspect(affected_orders(anomalies).length(), content="5")
 }
+
+///|
+test "health score penalizes by severity" {
+  let orders = demo_orders()
+  inspect(health_score(orders, detect(orders)), content="68")
+  inspect(health_score([], []), content="100")
+}
