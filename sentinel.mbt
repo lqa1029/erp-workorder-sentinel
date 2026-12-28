@@ -158,3 +158,14 @@ fn parse_int(s : String) -> Int {
   }
   sign * value
 }
+
+///|
+/// Render anomalies as a plain-text report, one line per anomaly.
+pub fn format_report(orders : Array[WorkOrder], anomalies : Array[Anomaly]) -> String {
+  let mut out = "ERP work-order anomaly report (synthetic demo data)\n"
+  out = out + "orders scanned: \{orders.length()}, anomalies: \{anomalies.length()} (high: \{count_level(anomalies, "high")}, medium: \{count_level(anomalies, "medium")})"
+  for anomaly in anomalies {
+    out = out + "\n[\{anomaly.level}] \{anomaly.order_id} \{anomaly.rule}: \{anomaly.message}"
+  }
+  out
+}

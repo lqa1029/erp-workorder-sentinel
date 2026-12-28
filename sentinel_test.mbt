@@ -36,3 +36,11 @@ test "config widens due-soon window" {
   inspect(detect(orders).length(), content="0")
   inspect(detect_with_config(orders, { due_soon_days: 7 }).length(), content="1")
 }
+
+///|
+test "format_report includes summary and lines" {
+  let orders = demo_orders()
+  let report = format_report(orders, detect(orders))
+  inspect(report.contains("orders scanned: 6"), content="true")
+  inspect(report.contains("WO-DEMO-001"), content="true")
+}
