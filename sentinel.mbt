@@ -213,3 +213,26 @@ pub fn anomalies_to_json(anomalies : Array[Anomaly]) -> String {
   }
   out + "]"
 }
+
+///|
+/// High-severity anomalies first, stable within each level.
+pub fn sort_by_severity(anomalies : Array[Anomaly]) -> Array[Anomaly] {
+  let result : Array[Anomaly] = []
+  for a in anomalies {
+    if a.level == "high" { result.push(a) }
+  }
+  for a in anomalies {
+    if a.level != "high" { result.push(a) }
+  }
+  result
+}
+
+///|
+/// Keep only anomalies of one level.
+pub fn filter_level(anomalies : Array[Anomaly], level : String) -> Array[Anomaly] {
+  let result : Array[Anomaly] = []
+  for a in anomalies {
+    if a.level == level { result.push(a) }
+  }
+  result
+}

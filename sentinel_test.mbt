@@ -59,3 +59,10 @@ test "unknown status and negative qc are flagged" {
   ]
   inspect(detect(orders).length(), content="2")
 }
+
+///|
+test "sort puts high first and filter works" {
+  let sorted = sort_by_severity(detect(demo_orders()))
+  inspect(sorted[0].level, content="high")
+  inspect(filter_level(sorted, "medium").length(), content="3")
+}
