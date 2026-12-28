@@ -21,7 +21,19 @@ pub(all) struct Anomaly {
 
 ///|
 /// Run all anomaly rules over a list of work orders.
+pub(all) struct Config {
+  due_soon_days : Int
+}
+
+pub fn default_config() -> Config {
+  { due_soon_days: 3 }
+}
+
 pub fn detect(orders : Array[WorkOrder]) -> Array[Anomaly] {
+  detect_with_config(orders, default_config())
+}
+
+pub fn detect_with_config(orders : Array[WorkOrder], config : Config) -> Array[Anomaly] {
   let result : Array[Anomaly] = []
   for order in orders {
     // Rule 1: overdue and not finished.
@@ -34,7 +46,7 @@ pub fn detect(orders : Array[WorkOrder]) -> Array[Anomaly] {
       })
     }
     // Rule 2: due within 3 days but nobody owns it.
-    if order.due_in_days >= 0 && order.due_in_days <= 3 && order.owner == "" && order.status != "done" {
+    if order.due_in_days >= 0 && order.due_in_days <= config.due_soon_days && order.owner == "" && order.status != "done" {
       result.push({
         order_id: order.id,
         level: "high",
@@ -113,12 +125,12 @@ pub fn demo_orders() -> Array[WorkOrder] {
 /// Malformed rows are skipped.
 pub fn parse_csv(text : String) -> Array[WorkOrder] {
   let orders : Array[WorkOrder] = []
-  let lines = text.split("\n")
+  let lines : Array[String] = text.split("\n").map(fn(v) { v.to_owned() }).collect()
   for i, line in lines {
     if i == 0 { continue }
     let row = line.trim().to_owned()
     if row == "" { continue }
-    let cols = row.split(",")
+    let cols : Array[String] = row.split(",").map(fn(v) { v.to_owned() }).collect()
     if cols.length() < 6 { continue }
     orders.push({
       id: cols[0].trim().to_owned(),
@@ -134,8 +146,15 @@ pub fn parse_csv(text : String) -> Array[WorkOrder] {
 
 ///|
 fn parse_int(s : String) -> Int {
-  match Int::from_string(s.trim().to_owned()) {
-    Some(n) => n
-    None => 0
+  let t = s.trim().to_owned()
+  let mut sign = 1
+  let mut value = 0
+  for i, c in t {
+    if i == 0 && c == '-' {
+      sign = -1
+    } else if c >= '0' && c <= '9' {
+      value = value * 10 + (c.to_int() - '0'.to_int())
+    }
   }
+  sign * value
 }

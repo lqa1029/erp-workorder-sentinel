@@ -27,3 +27,12 @@ test "parse_csv reads demo rows and skips malformed" {
   inspect(orders[0].due_in_days, content="-2")
   inspect(detect(orders).length(), content="1")
 }
+
+///|
+test "config widens due-soon window" {
+  let orders : Array[WorkOrder] = [
+    { id: "WO-C1", status: "pending", due_in_days: 5, owner: "", quantity: 10, qc_records: 0 },
+  ]
+  inspect(detect(orders).length(), content="0")
+  inspect(detect_with_config(orders, { due_soon_days: 7 }).length(), content="1")
+}
