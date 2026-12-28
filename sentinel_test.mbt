@@ -80,3 +80,12 @@ test "health score penalizes by severity" {
   inspect(health_score(orders, detect(orders)), content="68")
   inspect(health_score([], []), content="100")
 }
+
+///|
+test "edge cases: due today unassigned, clean done, long overdue" {
+  let csv = "id,status,due_in_days,owner,quantity,qc_records\nWO-E1,pending,0,,1,0\nWO-E2,done,0,alice,1,1\nWO-E3,in_progress,-30,bob,1000,999\n"
+  let anomalies = detect(parse_csv(csv))
+  inspect(count_rule(anomalies, "due_soon_unassigned"), content="1")
+  inspect(count_rule(anomalies, "overdue"), content="1")
+  inspect(affected_orders(anomalies).length(), content="2")
+}

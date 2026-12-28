@@ -1,0 +1,5 @@
+id,status,due_in_days,owner,quantity,qc_records
+WO-EDGE-001,pending,0,,1,0
+WO-EDGE-002,done,0,alice,1,1
+WO-EDGE-003,in_progress,-30,bob,1000,999
+WO-EDGE-004,unknown,3,,0,-2
