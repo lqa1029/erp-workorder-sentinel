@@ -1,0 +1,5 @@
+import {
+  "lqa1029/erp-workorder-sentinel" @lib,
+}
+
+pkgtype(kind: "executable")
