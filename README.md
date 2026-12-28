@@ -14,6 +14,8 @@ ERP 工单异常检测 CLI，用 MoonBit 实现。制造企业 ERP 里工单逾�
 | done_without_qc | medium | 已完工但无质检记录 |
 | qc_exceeds_quantity | medium | 质检记录数超过工单数量 |
 | in_progress_unassigned | medium | 生产中但无负责人 |
+| unknown_status | medium | 状态值不在 pending/in_progress/done 内 |
+| negative_qc | high | 质检记录数为负 |
 
 ## 运行
 
@@ -43,11 +45,19 @@ orders scanned: 6, anomalies: 5 (high: 2, medium: 3)
 moon test
 ```
 
+## 库 API
+
+- `parse_csv(text)`：解析 CSV 工单（列 id,status,due_in_days,owner,quantity,qc_records）
+- `detect(orders)` / `detect_with_config(orders, { due_soon_days: 7 })`：异常检测
+- `format_report(orders, anomalies)`：文本报告；`anomalies_to_json(anomalies)`：JSON 输出
+- `sort_by_severity` / `filter_level` / `count_rule` / `affected_orders` / `health_score`
+
+示例数据：`examples/demo-orders.csv`、`examples/edge-cases.csv`（均为合成数据）。
+
 ## 路线图
 
-- CSV 文件输入解析（当前 v0.1 使用内置合成数据演示规则引擎）
-- JSON 报告输出与退出码（供 CI / 定时任务调用）
-- 规则阈值配置（临期天数等）
+- CLI 读取 CSV 文件路径与退出码（供 CI / 定时任务调用）
+- 规则开关与阈值配置文件
 
 ## 许可证
 
