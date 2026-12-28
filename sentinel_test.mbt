@@ -44,3 +44,10 @@ test "format_report includes summary and lines" {
   inspect(report.contains("orders scanned: 6"), content="true")
   inspect(report.contains("WO-DEMO-001"), content="true")
 }
+
+///|
+test "anomalies_to_json produces array" {
+  let json = anomalies_to_json(detect(demo_orders()))
+  inspect(json.contains("\"rule\":\"overdue\""), content="true")
+  inspect(anomalies_to_json([]), content="[]")
+}

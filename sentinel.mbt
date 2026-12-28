@@ -169,3 +169,29 @@ pub fn format_report(orders : Array[WorkOrder], anomalies : Array[Anomaly]) -> S
   }
   out
 }
+
+///|
+fn json_escape(s : String) -> String {
+  let mut out = ""
+  for c in s {
+    if c == '"' {
+      out = out + "\\\""
+    } else if c == '\\' {
+      out = out + "\\\\"
+    } else {
+      out = out + c.to_string()
+    }
+  }
+  out
+}
+
+///|
+/// Render anomalies as a JSON array for CI / scheduled jobs.
+pub fn anomalies_to_json(anomalies : Array[Anomaly]) -> String {
+  let mut out = "["
+  for i, a in anomalies {
+    if i > 0 { out = out + "," }
+    out = out + "{\"order_id\":\"" + json_escape(a.order_id) + "\",\"level\":\"" + a.level + "\",\"rule\":\"" + a.rule + "\",\"message\":\"" + json_escape(a.message) + "\"}"
+  }
+  out + "]"
+}
