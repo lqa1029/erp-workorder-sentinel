@@ -106,3 +106,36 @@ pub fn demo_orders() -> Array[WorkOrder] {
     { id: "WO-DEMO-006", status: "in_progress", due_in_days: 7, owner: "", quantity: 30, qc_records: 3 },
   ]
 }
+
+///|
+/// Parse CSV text (header row skipped) into work orders.
+/// Columns: id,status,due_in_days,owner,quantity,qc_records
+/// Malformed rows are skipped.
+pub fn parse_csv(text : String) -> Array[WorkOrder] {
+  let orders : Array[WorkOrder] = []
+  let lines = text.split("\n")
+  for i, line in lines {
+    if i == 0 { continue }
+    let row = line.trim().to_owned()
+    if row == "" { continue }
+    let cols = row.split(",")
+    if cols.length() < 6 { continue }
+    orders.push({
+      id: cols[0].trim().to_owned(),
+      status: cols[1].trim().to_owned(),
+      due_in_days: parse_int(cols[2]),
+      owner: cols[3].trim().to_owned(),
+      quantity: parse_int(cols[4]),
+      qc_records: parse_int(cols[5]),
+    })
+  }
+  orders
+}
+
+///|
+fn parse_int(s : String) -> Int {
+  match Int::from_string(s.trim().to_owned()) {
+    Some(n) => n
+    None => 0
+  }
+}

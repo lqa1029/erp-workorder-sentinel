@@ -18,3 +18,12 @@ test "clean orders produce no anomalies" {
   ]
   inspect(detect(orders).length(), content="0")
 }
+
+///|
+test "parse_csv reads demo rows and skips malformed" {
+  let csv = "id,status,due_in_days,owner,quantity,qc_records\nWO-1,pending,-2,,100,0\nbad,row\nWO-2,done,5,bob,10,10\n"
+  let orders = parse_csv(csv)
+  inspect(orders.length(), content="2")
+  inspect(orders[0].due_in_days, content="-2")
+  inspect(detect(orders).length(), content="1")
+}
