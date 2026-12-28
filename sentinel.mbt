@@ -81,6 +81,24 @@ pub fn detect_with_config(orders : Array[WorkOrder], config : Config) -> Array[A
         message: "qc_records=\{order.qc_records} exceeds quantity=\{order.quantity}",
       })
     }
+    // Rule 7: unknown status value (data quality).
+    if order.status != "pending" && order.status != "in_progress" && order.status != "done" {
+      result.push({
+        order_id: order.id,
+        level: "medium",
+        rule: "unknown_status",
+        message: "status=\{order.status} is not a known value",
+      })
+    }
+    // Rule 8: negative QC record count.
+    if order.qc_records < 0 {
+      result.push({
+        order_id: order.id,
+        level: "high",
+        rule: "negative_qc",
+        message: "qc_records is \{order.qc_records}",
+      })
+    }
     // Rule 6: in progress but unassigned.
     if order.status == "in_progress" && order.owner == "" {
       result.push({

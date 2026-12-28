@@ -51,3 +51,11 @@ test "anomalies_to_json produces array" {
   inspect(json.contains("\"rule\":\"overdue\""), content="true")
   inspect(anomalies_to_json([]), content="[]")
 }
+
+///|
+test "unknown status and negative qc are flagged" {
+  let orders : Array[WorkOrder] = [
+    { id: "WO-X1", status: "weird", due_in_days: 9, owner: "a", quantity: 5, qc_records: -1 },
+  ]
+  inspect(detect(orders).length(), content="2")
+}
