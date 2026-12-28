@@ -66,3 +66,10 @@ test "sort puts high first and filter works" {
   inspect(sorted[0].level, content="high")
   inspect(filter_level(sorted, "medium").length(), content="3")
 }
+
+///|
+test "rule counts and affected orders" {
+  let anomalies = detect(demo_orders())
+  inspect(count_rule(anomalies, "overdue"), content="1")
+  inspect(affected_orders(anomalies).length(), content="5")
+}

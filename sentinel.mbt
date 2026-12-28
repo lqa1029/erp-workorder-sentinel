@@ -236,3 +236,27 @@ pub fn filter_level(anomalies : Array[Anomaly], level : String) -> Array[Anomaly
   }
   result
 }
+
+///|
+/// Count anomalies triggered by one rule name.
+pub fn count_rule(anomalies : Array[Anomaly], rule : String) -> Int {
+  let mut count = 0
+  for a in anomalies {
+    if a.rule == rule { count = count + 1 }
+  }
+  count
+}
+
+///|
+/// Distinct order ids that have at least one anomaly.
+pub fn affected_orders(anomalies : Array[Anomaly]) -> Array[String] {
+  let result : Array[String] = []
+  for a in anomalies {
+    let mut seen = false
+    for id in result {
+      if id == a.order_id { seen = true }
+    }
+    if !seen { result.push(a.order_id) }
+  }
+  result
+}
